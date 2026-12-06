@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="component" method="upgrade">
-<name>com_uabackdoor</name><author>UAServer</author><version>1.0.0</version><description>UA Backdoor Guard security scanner and quarantine</description><license>GPL-2.0-or-later</license>
+<name>com_uabackdoor</name><author>UAServer</author><version>1.1.0</version><description>UA Backdoor Guard security scanner and quarantine</description><license>GPL-2.0-or-later</license>
 <namespace path="admin/src">UAServer\Component\UABackdoor</namespace>
 <administration><menu>UA Backdoor Guard</menu><files folder="admin"><folder>services</folder><folder>src</folder><folder>tmpl</folder><folder>language</folder></files></administration>
 </extension>
