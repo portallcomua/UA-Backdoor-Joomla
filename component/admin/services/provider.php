@@ -1,6 +1,7 @@
 <?php
 defined('_JEXEC') or die;
 use Joomla\CMS\Dispatcher\ComponentDispatcherFactory;
+use Joomla\CMS\Dispatcher\ComponentDispatcherFactoryInterface;
 use Joomla\CMS\Extension\Component;
 use Joomla\CMS\Extension\ComponentInterface;
 use Joomla\CMS\MVC\Factory\MVCFactory;
@@ -12,7 +13,7 @@ return new class implements ServiceProviderInterface {
   $container->registerServiceProvider(new MVCFactory('UAServer\Component\UABackdoor\Administrator'));
   $container->registerServiceProvider(new ComponentDispatcherFactory('UAServer\Component\UABackdoor'));
   $container->set(ComponentInterface::class, function(Container $container) {
-   $component = new Component($container->get(ComponentDispatcherFactory::class));
+   $component = new Component($container->get(ComponentDispatcherFactoryInterface::class));
    $component->setMVCFactory($container->get(MVCFactoryInterface::class));
    return $component;
   });
