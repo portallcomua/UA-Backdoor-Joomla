@@ -19,4 +19,8 @@ class DisplayController extends BaseController {
  public function deleteQuarantine(): void { $this->auth();$this->token();ScannerModel::deleteQuarantine(Factory::getApplication()->input->post->getCmd('id'));$this->out(array('ok'=>true)); }
  public function clearLog(): void { $this->auth();$this->token();ScannerModel::clearLog();$this->out(array('ok'=>true)); }
  public function saveSettings(): void { $this->auth();$this->token();$i=Factory::getApplication()->input;ScannerModel::saveSettings(array('batch_size'=>$i->post->getInt('batch_size',150),'file_limit'=>$i->post->getInt('file_limit',30000),'extensions'=>$i->post->getString('extensions'),'exclude_dirs'=>$i->post->getString('exclude_dirs'),'firewall'=>$i->post->getInt('firewall',1)));$this->out(array('saved'=>true)); }
+
+ public function allowPath(): void { $this->auth();$this->token();try{AdvancedAudit::allowPath(Factory::getApplication()->input->post->getString('path'));$this->out(array('ok'=>true));}catch(\\Throwable $e){$this->out($e->getMessage(),true);} }
+ public function saveAdvancedSettings(): void { $this->auth();$this->token();$i=Factory::getApplication()->input;AdvancedAudit::saveSettings(array('schedule'=>$i->post->getCmd('schedule','off'),'email'=>$i->post->getString('email'),'telegram_token'=>$i->post->getString('telegram_token'),'telegram_chat'=>$i->post->getString('telegram_chat'),'paybox_service'=>$i->post->getString('paybox_service','ua-backdoor-guard'),'paybox_email'=>$i->post->getString('paybox_email')));$this->out(array('saved'=>true)); }
+ public function checkLicense(): void { $this->auth();$this->token();$this->out(AdvancedAudit::licenseStatus()); }
 }
