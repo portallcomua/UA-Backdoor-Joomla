@@ -1,0 +1,48 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: UA Backdoor Guard Joomla 1.1.0\\n"
+"Content-Type: text/plain; charset=UTF-8\\n"
+"Content-Transfer-Encoding: 8bit\\n"
+"MIME-Version: 1.0\\n"
+
+msgid "Advanced audit"
+msgstr ""
+
+msgid "Integrity baseline"
+msgstr ""
+
+msgid "Token analysis"
+msgstr ""
+
+msgid "Database review"
+msgstr ""
+
+msgid "Whitelist fingerprint"
+msgstr ""
+
+msgid "Save advanced settings"
+msgstr ""
+
+msgid "Check PRO status"
+msgstr ""
+
+msgid "Daily"
+msgstr ""
+
+msgid "Weekly"
+msgstr ""
+
+msgid "Telegram bot token"
+msgstr ""
+
+msgid "Telegram chat ID"
+msgstr ""
+
+msgid "UA Pay Box service slug"
+msgstr ""
+
+msgid "Purchase email"
+msgstr ""
+
+msgid "No database row was changed or deleted."
+msgstr ""
