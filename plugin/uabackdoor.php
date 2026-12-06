@@ -10,7 +10,7 @@ class PlgSystemUabackdoor extends CMSPlugin {
   $uri=(string)($_SERVER['REQUEST_URI']??'');$decoded=$uri;for($i=0;$i<2;$i++){$n=rawurldecode($decoded);if($n===$decoded)break;$decoded=$n;}
   $payload='';foreach(array($_GET,$_POST,$_COOKIE) as $v)if($v)$payload.=' '.substr(json_encode($v),0,6000);$payload=rawurldecode($payload);
   $bad=preg_match('/(?:<\?php|\bunion\s+(?:all\s+)?select\b|\bauto_prepend_file\b|(?:\.\.\/){2,})/i',$decoded)||preg_match('/(?:<\?php|\beval\s*\(\s*(?:base64_decode|gzinflate)|\b(?:shell_exec|passthru|system)\s*\(\s*\$_(?:GET|POST|REQUEST|COOKIE))/i',$payload);
-  if($bad){$ip=$this->clientIp();ScannerModel::addAttack('Suspicious request',$decoded,$ip);$app->setHeader('status',403,true);echo 'Forbidden by UA Backdoor Guard';$app->close();}
+  if($bad){$ip=$this->clientIp();$this->logAttack('Suspicious request',$decoded,$ip);$app->setHeader('status',403,true);echo 'Forbidden by UA Backdoor Guard';$app->close();}
   $this->protectDirs();
  }
  private function clientIp(): string{$ips=array($_SERVER['HTTP_CF_CONNECTING_IP']??'',$_SERVER['REMOTE_ADDR']??'');foreach($ips as $ip)if(filter_var($ip,FILTER_VALIDATE_IP))return $ip;return '';}
