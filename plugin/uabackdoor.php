@@ -6,7 +6,12 @@ class PlgSystemUabackdoor extends CMSPlugin {
  public function onAfterInitialise(): void {
   $settings=json_decode((string)@file_get_contents(JPATH_ADMINISTRATOR.'/cache/com_uabackdoor/settings.json'),true);
   $app=Factory::getApplication();if(!$app->isClient('site'))return;
-  try{$model=JPATH_ADMINISTRATOR.'/components/com_uabackdoor/src/Model/ScannerModel.php';if(is_file($model))require_once $model;\UAServer\\Component\\UABackdoor\\Administrator\\Model\\ScannerModel::runScheduledIfDue();}catch(\Throwable $e){}
+  try {
+   $advanced=JPATH_ADMINISTRATOR.'/components/com_uabackdoor/src/Model/AdvancedAudit.php';
+   if(is_file($advanced)) require_once $advanced;
+   \UAServer\Component\UABackdoor\Administrator\Model\AdvancedAudit::scheduled();
+  } catch (\Throwable $e) {}
+  if(is_array($settings)&&empty($settings['firewall']))return;
   $uri=(string)($_SERVER['REQUEST_URI']??'');$decoded=$uri;for($i=0;$i<2;$i++){$n=rawurldecode($decoded);if($n===$decoded)break;$decoded=$n;}
   $payload='';foreach(array($_GET,$_POST,$_COOKIE) as $v)if($v)$payload.=' '.substr(json_encode($v),0,6000);$payload=rawurldecode($payload);
   $ip=$this->clientIp();if($ip&&$this->isBanned($ip)){$app->setHeader('status',429,true);echo 'Temporarily blocked';$app->close();}
