@@ -4,7 +4,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Factory;
 class PlgSystemUabackdoor extends CMSPlugin {
  public function onAfterInitialise(): void {
-  $settings=json_decode((string)@file_get_contents(JPATH_ADMINISTRATOR.'/cache/com_uabackdoor/settings.json'),true);if(is_array($settings)&&empty($settings['firewall']))return;
+  $settings=json_decode((string)@file_get_contents(JPATH_ADMINISTRATOR.'/cache/com_uabackdoor/settings.json'),true);
   $app=Factory::getApplication();if(!$app->isClient('site'))return;
   try{$model=JPATH_ADMINISTRATOR.'/components/com_uabackdoor/src/Model/ScannerModel.php';if(is_file($model))require_once $model;\UAServer\\Component\\UABackdoor\\Administrator\\Model\\ScannerModel::runScheduledIfDue();}catch(\Throwable $e){}
   $uri=(string)($_SERVER['REQUEST_URI']??'');$decoded=$uri;for($i=0;$i<2;$i++){$n=rawurldecode($decoded);if($n===$decoded)break;$decoded=$n;}
