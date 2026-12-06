@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: UA Backdoor Guard Joomla 1.1.0\\n"
+"Language: uk_UA\\n"
+"Content-Type: text/plain; charset=UTF-8\\n"
+"Content-Transfer-Encoding: 8bit\\n"
+"MIME-Version: 1.0\\n"
+
+msgid "Advanced audit"
+msgstr "Розширений аудит"
+
+msgid "Integrity baseline"
+msgstr "Базові контрольні суми"
+
+msgid "Token analysis"
+msgstr "Аналіз токенів"
+
+msgid "Database review"
+msgstr "Перевірка бази даних"
+
+msgid "Whitelist fingerprint"
+msgstr "Додати відбиток до білого списку"
+
+msgid "Save advanced settings"
+msgstr "Зберегти розширені налаштування"
+
+msgid "Check PRO status"
+msgstr "Перевірити статус PRO"
+
+msgid "Daily"
+msgstr "Щодня"
+
+msgid "Weekly"
+msgstr "Щотижня"
+
+msgid "Telegram bot token"
+msgstr "Токен Telegram-бота"
+
+msgid "Telegram chat ID"
+msgstr "ID чату Telegram"
+
+msgid "UA Pay Box service slug"
+msgstr "Слаг послуги UA Pay Box"
+
+msgid "Purchase email"
+msgstr "Email покупки"
+
+msgid "No database row was changed or deleted."
+msgstr "Жоден запис бази даних не змінено й не видалено."
