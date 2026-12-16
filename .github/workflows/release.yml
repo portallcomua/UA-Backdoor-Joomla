@@ -13,12 +13,19 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.1'
-      - name: PHP syntax check
-        run: |
-          find component plugin package -name '*.php' -print0 | xargs -0 -n1 php -l
-      - name: Build package
+      - name: Validate PHP and XML
         run: |
           set -euo pipefail
+          find component plugin package -name '*.php' -print0 | xargs -0 -n1 php -l
+          for f in component/uabackdoor.xml plugin/plugin.xml package/pkg_uabackdoor.xml; do php -r '$x=simplexml_load_file($argv[1]); if (!$x) exit(1);' "$f"; done
+          VERSION="$(sed -n 's:.*<version>\\([^<]*\\)</version>.*:\\1:p' package/pkg_uabackdoor.xml | head -1)"
+          test -n "$VERSION"
+          grep -q "<version>$VERSION</version>" component/uabackdoor.xml
+          grep -q "<version>$VERSION</version>" plugin/plugin.xml
+      - name: Build Joomla installable package
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's:.*<version>\\([^<]*\\)</version>.*:\\1:p' package/pkg_uabackdoor.xml | head -1)"
           mkdir -p build/component build/plugin build/packages
           cp -r component/* build/component/
           cp -r plugin/* build/plugin/
@@ -26,15 +33,17 @@ jobs:
           (cd build/plugin && zip -qr ../packages/plg_system_uabackdoor.zip .)
           cp package/pkg_uabackdoor.xml build/pkg_uabackdoor.xml
           cp package/script.php build/script.php
-          (cd build && zip -qr ../pkg_uabackdoor.zip pkg_uabackdoor.xml script.php packages)
-          unzip -t pkg_uabackdoor.zip
-      - name: Publish release
+          (cd build && zip -qr "../UA-Backdoor-Guard-Joomla-$VERSION.zip" pkg_uabackdoor.xml script.php packages)
+          unzip -t "UA-Backdoor-Guard-Joomla-$VERSION.zip"
+      - name: Publish versioned GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=1.1.0
+          set -euo pipefail
+          VERSION="$(sed -n 's:.*<version>\\([^<]*\\)</version>.*:\\1:p' package/pkg_uabackdoor.xml | head -1)"
+          ARCHIVE="UA-Backdoor-Guard-Joomla-$VERSION.zip"
           if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "v$VERSION" pkg_uabackdoor.zip --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "v$VERSION" "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "v$VERSION" pkg_uabackdoor.zip --repo "$GITHUB_REPOSITORY" --title "UA Backdoor Guard Joomla $VERSION" --generate-notes
+            gh release create "v$VERSION" "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --title "UA Backdoor Guard Joomla $VERSION" --generate-notes
           fi
