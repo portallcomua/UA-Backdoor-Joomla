@@ -640,3 +640,14 @@ add_header X-Content-Type-Options "nosniff" always;</pre>
   }
 })();
 </script>
+
+<?php if (!empty($this->projectAdHtml)): ?>
+<div class="container-fluid mt-4 mb-3">
+  <div class="card border-secondary-subtle">
+    <div class="card-body py-3">
+      <div class="small text-muted mb-2"><?php echo I18n::isUk() ? 'Реклама від UA Project Manager' : 'Advertisement from UA Project Manager'; ?></div>
+      <?php echo $this->projectAdHtml; ?>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
