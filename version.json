@@ -1,10 +1,10 @@
 {
   "version": "2.1.0",
   "name": "UA Backdoor Guard",
-  "slug": "ua-backdoor-guard",
+  "slug": "ua-backdoor-joomla",
   "cms": "joomla",
   "author": "UAServer",
-  "homepage": "https://uaserver.pp.ua/ua-backdoor-guard/",
+  "homepage": "https://uaserver.pp.ua/ua-backdoor-joomla/",
   "requires_joomla": "4.4",
   "requires_php": "8.1",
   "changelog": "Visual step-by-step Self-Test with paused demo mode & HTTP 403 WAF loopback probe, strict uk/en auto-language, GitHub update notifications, and UA Project Manager / Pay Box PRO licensing.",
