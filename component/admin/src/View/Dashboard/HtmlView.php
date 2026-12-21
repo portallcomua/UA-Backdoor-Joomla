@@ -50,7 +50,7 @@ final class HtmlView extends BaseView
                     $html = (string) InputFilter::getInstance()->clean((string) $payload['html'], 'html');
                 }
             }
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
         }
         StorageGuard::write('uapm_project_ad', ['checked' => time(), 'html' => $html]);
         return $html;
