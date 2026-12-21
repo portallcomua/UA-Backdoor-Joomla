@@ -2,12 +2,12 @@
 <extension type="component" method="upgrade">
   <name>com_uabackdoor</name>
   <author>UAServer</author>
-  <version>2.1.0</version>
-  <description>UA Backdoor Guard v2.1.0 security scanner, WAF, visual self-test, GitHub updater, uk/en, and Pay Box PRO</description>
+  <version>2.1.1</version>
+  <description>UA Backdoor Guard v2.1.1 security scanner, WAF, visual self-test, GitHub updater, uk/en, and Pay Box PRO</description>
   <license>GPL-2.0-or-later</license>
   <namespace path="src">UAServer\Component\UABackdoor</namespace>
   <administration>
-    <menu>UA Backdoor Guard v2.1.0</menu>
+    <menu>UA Backdoor Guard v2.1.1</menu>
     <files folder="admin">
       <filename>index.html</filename>
       <folder>services</folder>
@@ -17,6 +17,6 @@
     </files>
   </administration>
   <updateservers>
-    <server type="extension" name="UA Backdoor Guard Joomla">https://raw.githubusercontent.com/portallcomua/UA-Backdoor-Joomla/main/update-manifest.xml</server>
+    <server type="extension" name="UA Backdoor Guard Joomla">https://raw.githubusercontent.com/portallcomua/UA-Backdoor-Joomla/main/updates.xml</server>
   </updateservers>
 </extension>
