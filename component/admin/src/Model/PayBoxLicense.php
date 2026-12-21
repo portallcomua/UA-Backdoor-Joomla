@@ -16,7 +16,7 @@ use Joomla\CMS\Uri\Uri;
 final class PayBoxLicense
 {
     public const API_BASE = 'https://uaserver.pp.ua/wp-json/upb/v1';
-    public const SERVICE = 'ua-backdoor-guard';
+    public const SERVICE = 'ua-backdoor-joomla';
     private const SERVICE_TTL = 43200; // 12 hours
     private const STATUS_TTL = 21600;  // 6 hours
     private const GRACE_TTL = 604800;  // 7 days offline grace
