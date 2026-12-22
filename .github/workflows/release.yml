@@ -17,11 +17,14 @@ jobs:
         run: |
           set -euo pipefail
           find component plugin package -name '*.php' -print0 | xargs -0 -n1 php -l
-          for f in component/uabackdoor.xml plugin/plugin.xml package/pkg_uabackdoor.xml; do php -r '$x=simplexml_load_file($argv[1]); if (!$x) exit(1);' "$f"; done
+          for f in component/uabackdoor.xml plugin/plugin.xml package/pkg_uabackdoor.xml updates.xml; do php -r '$x=simplexml_load_file($argv[1]); if (!$x) exit(1);' "$f"; done
           VERSION="$(sed -n -E 's#.*<version>([^<]+)</version>.*#\1#p' package/pkg_uabackdoor.xml | head -1)"
           test -n "$VERSION"
           grep -q "<version>$VERSION</version>" component/uabackdoor.xml
           grep -q "<version>$VERSION</version>" plugin/plugin.xml
+          grep -q "com_uabackdoor-$VERSION.zip" updates.xml
+          grep -q "plg_system_uabackdoor-$VERSION.zip" updates.xml
+          grep -q "UA-Backdoor-Guard-Joomla-$VERSION.zip" updates.xml
       - name: Build Joomla component, plugin and package archives
         run: |
           set -euo pipefail
