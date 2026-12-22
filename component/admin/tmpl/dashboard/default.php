@@ -51,9 +51,7 @@ $buyerEmail = PayBoxLicense::buyerEmail();
         <strong><?php echo $esc($t('update_available')); ?>: v<?php echo $esc($this->updateInfo['latest'] ?? ''); ?></strong>
         <span class="small ms-2">(<?php echo $uk ? 'поточна' : 'installed'; ?>: v2.1.0)</span>
       </div>
-      <a class="btn btn-sm btn-dark" href="<?php echo $esc($this->updateInfo['download_url'] ?? 'https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest'); ?>" target="_blank" rel="noopener noreferrer">
-        <?php echo $esc($t('btn_open_release')); ?>
-      </a>
+      <a class="btn btn-sm btn-dark" href="index.php?option=com_installer&amp;view=updates"><?php echo $uk ? 'Оновити через Joomla' : 'Update through Joomla'; ?></a>
     </div>
   <?php endif; ?>
 
