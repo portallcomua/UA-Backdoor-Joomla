@@ -7,7 +7,7 @@
     <type>component</type>
     <client>administrator</client>
     <version>2.1.2</version>
-    <infourl title="UAServer">https://uaserver.pp.ua/ua-backdoor-joomla/</infour>
+    <infourl title="UAServer">https://uaserver.pp.ua/ua-backdoor-joomla/</infourl>
     <downloads>
       <downloadurl type="full" format="zip">https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/com_uabackdoor-2.1.2.zip</downloadurl>
     </downloads>
@@ -23,7 +23,7 @@
     <folder>system</folder>
     <client>site</client>
     <version>2.1.2</version>
-    <infourl title="UAServer">https://uaserver.pp.ua/ua-backdoor-joomla/</infour>
+    <infourl title="UAServer">https://uaserver.pp.ua/ua-backdoor-joomla/</infourl>
     <downloads>
       <downloadurl type="full" format="zip">https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/plg_system_uabackdoor-2.1.2.zip</downloadurl>
     </downloads>
@@ -38,7 +38,7 @@
     <type>package</type>
     <client>administrator</client>
     <version>2.1.2</version>
-    <infourl title="UAServer">https://uaserver.pp.ua/ua-backdoor-joomla/</infour>
+    <infourl title="UAServer">https://uaserver.pp.ua/ua-backdoor-joomla/</infourl>
     <downloads>
       <downloadurl type="full" format="zip">https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/UA-Backdoor-Guard-Joomla-2.1.2.zip</downloadurl>
     </downloads>
