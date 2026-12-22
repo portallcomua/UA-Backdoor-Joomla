@@ -28,7 +28,7 @@ jobs:
       - name: Build Joomla component, plugin and package archives
         run: |
           set -euo pipefail
-          VERSION="$(sed -n -E 's#.*<version>([^<]+)</version>.*#\\1#p' package/pkg_uabackdoor.xml | head -1)"
+          VERSION="$(sed -n -E 's#.*<version>([^<]+)</version>.*#\1#p' package/pkg_uabackdoor.xml | head -1)"
           mkdir -p build/component build/plugin build/packages
           cp -r component/* build/component/
           cp -r plugin/* build/plugin/
