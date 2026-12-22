@@ -1,5 +1,5 @@
 {
-  "version": "2.1.1",
+  "version": "2.1.2",
   "name": "UA Backdoor Guard",
   "slug": "ua-backdoor-joomla",
   "cms": "joomla",
@@ -7,6 +7,6 @@
   "homepage": "https://uaserver.pp.ua/ua-backdoor-joomla/",
   "requires_joomla": "4.4",
   "requires_php": "8.1",
-  "changelog": "Visual step-by-step Self-Test with paused demo mode & HTTP 403 WAF loopback probe, strict uk/en auto-language, GitHub update notifications, and UA Project Manager / Pay Box PRO licensing.",
-  "package": "https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/UA-Backdoor-Guard-Joomla-2.1.1.zip"
+  "changelog": "Release 2.1.2: fix Joomla native update detection for component, system plugin and package; correct all archive URLs.",
+  "package": "https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/UA-Backdoor-Guard-Joomla-2.1.2.zip"
 }
