@@ -1,6 +1,6 @@
 # UA Backdoor Guard for Joomla
 
-**Current version: 2.1.0**
+**Current version: 2.1.3**
 
 Joomla security component and system firewall package. Installs `com_uabackdoor` and `plg_system_uabackdoor` together.
 
@@ -19,7 +19,7 @@ Joomla security component and system firewall package. Installs `com_uabackdoor`
 - Administrator permission to install extensions
 
 ## Installation and updates
-Install the package from **System → Install → Extensions**. Future updates are delivered through the Joomla extension update system using `updates.xml`.
+Install the package from **System → Install → Extensions**. Future updates are delivered through Joomla's extension update system using `updates.xml`. The installer registers the feed and associates the component, system plugin and package with it.
 
 The GitHub Actions workflow validates PHP/XML, builds the installable package and publishes a versioned GitHub Release.
 
