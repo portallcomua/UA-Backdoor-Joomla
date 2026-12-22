@@ -12,14 +12,14 @@ use Joomla\CMS\Http\HttpFactory;
  */
 final class Updater
 {
-    public const CURRENT_VERSION = '2.1.0';
+    public const CURRENT_VERSION = '2.1.2';
     private const RELEASE_API = 'https://api.github.com/repos/portallcomua/UA-Backdoor-Joomla/releases/latest';
     private const CACHE_TTL = 21600; // 6 hours
 
     /** @return array<string, mixed> */
     public static function check(bool $force = false): array
     {
-        $cached = StorageGuard::read('github_update_cache', []);
+        $cached = StorageGuard::read('github_update_cache_212', []);
         $checked = (int) ($cached['checked'] ?? 0);
 
         if (!$force && $checked > 0 && (time() - $checked) < self::CACHE_TTL) {
