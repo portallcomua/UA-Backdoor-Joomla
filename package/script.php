@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 defined('_JEXEC') or die;
 
-use Joomla\\CMS\\Factory;
-use Joomla\\Database\\DatabaseInterface;
+use Joomla\CMS\Factory;
+use Joomla\Database\DatabaseInterface;
 
 class pkg_uabackdoorInstallerScript
 {
@@ -107,7 +107,7 @@ class pkg_uabackdoorInstallerScript
                     @unlink($rateFile);
                 }
             }
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             // Never interrupt installation if update-site registration is unavailable.
         }
     }
