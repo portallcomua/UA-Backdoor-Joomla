@@ -23,15 +23,16 @@ final class PayBoxLicense
 
     public static function buyerEmail(): string
     {
-        $config = Factory::getApplication()->getConfig();
-        $email = trim((string) $config->get('mailfrom', ''));
-        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return strtolower($email);
+        $app = Factory::getApplication();
+        $identity = $app->getIdentity();
+        $userEmail = trim((string) ($identity->email ?? ''));
+        if (filter_var($userEmail, FILTER_VALIDATE_EMAIL)) {
+            return strtolower($userEmail);
         }
 
-        $identity = Factory::getApplication()->getIdentity();
-        $userEmail = trim((string) ($identity->email ?? ''));
-        return filter_var($userEmail, FILTER_VALIDATE_EMAIL) ? strtolower($userEmail) : '';
+        $config = $app->getConfig();
+        $email = trim((string) $config->get('mailfrom', ''));
+        return filter_var($email, FILTER_VALIDATE_EMAIL) ? strtolower($email) : '';
     }
 
     public static function siteDomain(): string
@@ -61,7 +62,7 @@ final class PayBoxLicense
 
         try {
             $http = HttpFactory::getHttp();
-            $resp = $http->get($url, ['Accept' => 'application/json', 'User-Agent' => 'UA-Backdoor-Guard-Joomla/2.1.0'], 10);
+            $resp = $http->get($url, ['Accept' => 'application/json', 'User-Agent' => 'UA-Backdoor-Guard-Joomla/2.1.2'], 10);
             if ($resp->code >= 200 && $resp->code < 300) {
                 $data = json_decode((string) $resp->body, true);
                 if (is_array($data)) {
@@ -142,7 +143,7 @@ final class PayBoxLicense
                     'email' => $email,
                     'domain' => $domain,
                 ],
-                ['Accept' => 'application/json', 'User-Agent' => 'UA-Backdoor-Guard-Joomla/2.1.0'],
+                ['Accept' => 'application/json', 'User-Agent' => 'UA-Backdoor-Guard-Joomla/2.1.2'],
                 10
             );
 
@@ -225,7 +226,7 @@ final class PayBoxLicense
                 [
                     'Accept' => 'application/json',
                     'Content-Type' => 'application/json',
-                    'User-Agent' => 'UA-Backdoor-Guard-Joomla/2.1.0',
+                    'User-Agent' => 'UA-Backdoor-Guard-Joomla/2.1.2',
                 ],
                 15
             );
