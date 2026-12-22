@@ -2,14 +2,14 @@
 <updates>
   <update>
     <name>UA Backdoor Guard for Joomla — Component</name>
-    <description>Component update for UA Backdoor Guard Joomla 2.1.2.</description>
+    <description>Component update for UA Backdoor Guard Joomla 2.1.3.</description>
     <element>com_uabackdoor</element>
     <type>component</type>
     <client>administrator</client>
-    <version>2.1.2</version>
+    <version>2.1.3</version>
     <infourl title="UAServer">https://uaserver.pp.ua/ua-backdoor-joomla/</infourl>
     <downloads>
-      <downloadurl type="full" format="zip">https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/com_uabackdoor-2.1.2.zip</downloadurl>
+      <downloadurl type="full" format="zip">https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/com_uabackdoor-2.1.3.zip</downloadurl>
     </downloads>
     <tags><tag>stable</tag></tags>
     <targetplatform name="joomla" version="((4\.(4|5))|(5\.[0-9]+)|(6\.[0-9]+))"/>
@@ -17,15 +17,15 @@
   </update>
   <update>
     <name>UA Backdoor Guard Joomla — System Plugin</name>
-    <description>System firewall plugin update for UA Backdoor Guard Joomla 2.1.2.</description>
+    <description>System firewall plugin update for UA Backdoor Guard Joomla 2.1.3.</description>
     <element>uabackdoor</element>
     <type>plugin</type>
     <folder>system</folder>
     <client>site</client>
-    <version>2.1.2</version>
+    <version>2.1.3</version>
     <infourl title="UAServer">https://uaserver.pp.ua/ua-backdoor-joomla/</infourl>
     <downloads>
-      <downloadurl type="full" format="zip">https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/plg_system_uabackdoor-2.1.2.zip</downloadurl>
+      <downloadurl type="full" format="zip">https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/plg_system_uabackdoor-2.1.3.zip</downloadurl>
     </downloads>
     <tags><tag>stable</tag></tags>
     <targetplatform name="joomla" version="((4\.(4|5))|(5\.[0-9]+)|(6\.[0-9]+))"/>
@@ -33,14 +33,14 @@
   </update>
   <update>
     <name>UA Backdoor Guard for Joomla — Package</name>
-    <description>Complete package update: component and system firewall plugin. Release 2.1.2.</description>
+    <description>Complete package update: component and system firewall plugin. Release 2.1.3.</description>
     <element>pkg_uabackdoor</element>
     <type>package</type>
     <client>administrator</client>
-    <version>2.1.2</version>
+    <version>2.1.3</version>
     <infourl title="UAServer">https://uaserver.pp.ua/ua-backdoor-joomla/</infourl>
     <downloads>
-      <downloadurl type="full" format="zip">https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/UA-Backdoor-Guard-Joomla-2.1.2.zip</downloadurl>
+      <downloadurl type="full" format="zip">https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/UA-Backdoor-Guard-Joomla-2.1.3.zip</downloadurl>
     </downloads>
     <tags><tag>stable</tag></tags>
     <targetplatform name="joomla" version="((4\.(4|5))|(5\.[0-9]+)|(6\.[0-9]+))"/>
