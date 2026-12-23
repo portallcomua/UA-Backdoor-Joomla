@@ -60,3 +60,38 @@ jobs:
           else
             gh release create "v$VERSION" "$ARCHIVE" "$COMPONENT" "$PLUGIN" --repo "$GITHUB_REPOSITORY" --title "UA Backdoor Guard Joomla $VERSION" --generate-notes
           fi
+      - name: Generate SHA-256 update checksums
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n -E 's#.*<version>([^<]+)</version>.*#\\1#p' package/pkg_uabackdoor.xml | head -1)"
+          COMPONENT_SHA="$(sha256sum "com_uabackdoor-$VERSION.zip" | awk '{print $1}')"
+          PLUGIN_SHA="$(sha256sum "plg_system_uabackdoor-$VERSION.zip" | awk '{print $1}')"
+          PACKAGE_SHA="$(sha256sum "UA-Backdoor-Guard-Joomla-$VERSION.zip" | awk '{print $1}')"
+          COMPONENT_SHA="$COMPONENT_SHA" PLUGIN_SHA="$PLUGIN_SHA" PACKAGE_SHA="$PACKAGE_SHA" python3 <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          path = "updates.xml"
+          tree = ET.parse(path)
+          root = tree.getroot()
+          checksums = {
+              "com_uabackdoor": os.environ["COMPONENT_SHA"],
+              "uabackdoor": os.environ["PLUGIN_SHA"],
+              "pkg_uabackdoor": os.environ["PACKAGE_SHA"],
+          }
+          for update in root.findall("update"):
+              element = update.findtext("element", "").strip()
+              if element in checksums:
+                  node = update.find("sha256")
+                  if node is None:
+                      node = ET.SubElement(update, "sha256")
+                  node.text = checksums[element]
+          ET.indent(tree, space="  ")
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: add SHA-256 checksums for UA Backdoor Guard Joomla $VERSION"
+            git push origin HEAD:main
+          fi
