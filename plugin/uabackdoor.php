@@ -19,6 +19,9 @@ final class PlgSystemUabackdoor extends CMSPlugin
     private const BAN_THRESHOLD = 10;
     private const BAN_SECONDS = 1800;
 
+    /** @var array<int, array<string, mixed>> Previous account state captured before save */
+    private array $pendingUserSnapshots = [];
+
     /** @var array<int, string> Official Cloudflare IPv4 CIDRs */
     private const CLOUDFLARE_V4 = [
         '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22',
@@ -209,7 +212,7 @@ final class PlgSystemUabackdoor extends CMSPlugin
                 'password' => (string) ($row['password'] ?? ''),
                 'groups' => $groups,
             ];
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             // A missing snapshot must never interrupt Joomla's user save.
         }
     }
@@ -254,7 +257,7 @@ final class PlgSystemUabackdoor extends CMSPlugin
             $db->setQuery($query);
             $newGroups = array_map('intval', (array) $db->loadColumn());
             sort($newGroups, SORT_NUMERIC);
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             return;
         }
 
