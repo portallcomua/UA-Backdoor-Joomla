@@ -27,6 +27,7 @@ final class AlertMailer
      *   location?: string,
      *   ip?: string,
      *   agent?: string,
+     *   actor?: string,
      *   rule?: string,
      *   snippet?: string,
      *   action?: string,
@@ -94,6 +95,7 @@ final class AlertMailer
             'Правило / сигнатура: ' . (string) ($event['rule'] ?? '-'),
             'IP-адреса: ' . (string) ($event['ip'] ?? 'Невідомо'),
             'User-Agent: ' . mb_substr((string) ($event['agent'] ?? '-'), 0, 220),
+            'Виконавець дії: ' . mb_substr((string) ($event['actor'] ?? 'не визначений'), 0, 180),
         ];
 
         if ($repeated > 0) {

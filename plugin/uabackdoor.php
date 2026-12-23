@@ -10,14 +10,14 @@ use UAServer\Component\UABackdoor\Administrator\Model\ScannerModel;
 use UAServer\Component\UABackdoor\Administrator\Model\StorageGuard;
 
 /**
- * UA Backdoor Guard v2.1.0 — Request firewall, upload shield, self-test WAF probe, and auth monitor.
+ * UA Backdoor Guard v2.1.4 — Request firewall, upload shield, self-test WAF probe, and auth monitor.
  */
 final class PlgSystemUabackdoor extends CMSPlugin
 {
     private const MAX_TOTAL_BYTES = 131072; // 128 KB recursive inspection cap
     private const MAX_RAW_BODY_BYTES = 65536; // 64 KB raw body cap
-    private const BAN_THRESHOLD = 15;
-    private const BAN_SECONDS = 900;
+    private const BAN_THRESHOLD = 10;
+    private const BAN_SECONDS = 1800;
 
     /** @var array<int, string> Official Cloudflare IPv4 CIDRs */
     private const CLOUDFLARE_V4 = [
@@ -167,9 +167,66 @@ final class PlgSystemUabackdoor extends CMSPlugin
      * @param mixed $success
      * @param mixed $msg
      */
+    /** Snapshot the existing account before Joomla persists an edit. */
+    public function onUserBeforeSave($user, $isNew, $data): void
+    {
+        if ($isNew) {
+            return;
+        }
+
+        $id = is_array($user) ? (int) ($user['id'] ?? 0) : (int) ($user->id ?? 0);
+        if ($id < 1) {
+            $id = is_array($data) ? (int) ($data['id'] ?? 0) : 0;
+        }
+        if ($id < 1) {
+            return;
+        }
+
+        try {
+            $db = Factory::getDbo();
+            $query = $db->getQuery(true)
+                ->select(['username', 'email', 'block', 'password'])
+                ->from($db->quoteName('#__users'))
+                ->where($db->quoteName('id') . ' = ' . $id);
+            $db->setQuery($query);
+            $row = $db->loadAssoc();
+            if (!$row) {
+                return;
+            }
+
+            $query = $db->getQuery(true)
+                ->select($db->quoteName('group_id'))
+                ->from($db->quoteName('#__user_usergroup_map'))
+                ->where($db->quoteName('user_id') . ' = ' . $id);
+            $db->setQuery($query);
+            $groups = array_map('intval', (array) $db->loadColumn());
+            sort($groups, SORT_NUMERIC);
+
+            $this->pendingUserSnapshots[$id] = [
+                'username' => (string) ($row['username'] ?? ''),
+                'email' => (string) ($row['email'] ?? ''),
+                'block' => (int) ($row['block'] ?? 0),
+                'password' => (string) ($row['password'] ?? ''),
+                'groups' => $groups,
+            ];
+        } catch (\\Throwable $e) {
+            // A missing snapshot must never interrupt Joomla's user save.
+        }
+    }
+
+    /**
+     * Alert only when a Super User is actually created, promoted, demoted or changed.
+     * A routine save with no effective data change is intentionally ignored.
+     */
     public function onUserAfterSave($user, $isNew, $success, $msg): void
     {
-        if (!is_array($user) || !$success || empty($user['groups']) || !in_array(8, array_map('intval', (array) $user['groups']), true)) {
+        if (!$success) {
+            return;
+        }
+
+        $saved = is_array($user) ? $user : (is_object($user) ? (array) $user : []);
+        $id = (int) ($saved['id'] ?? 0);
+        if ($id < 1) {
             return;
         }
 
@@ -178,17 +235,88 @@ final class PlgSystemUabackdoor extends CMSPlugin
             return;
         }
 
-        $actionLabel = $isNew ? 'Створено нового Super User' : 'Змінено права/дані Super User';
+        try {
+            $db = Factory::getDbo();
+            $query = $db->getQuery(true)
+                ->select(['username', 'email', 'block', 'password'])
+                ->from($db->quoteName('#__users'))
+                ->where($db->quoteName('id') . ' = ' . $id);
+            $db->setQuery($query);
+            $newRow = $db->loadAssoc();
+            if (!$newRow) {
+                return;
+            }
+
+            $query = $db->getQuery(true)
+                ->select($db->quoteName('group_id'))
+                ->from($db->quoteName('#__user_usergroup_map'))
+                ->where($db->quoteName('user_id') . ' = ' . $id);
+            $db->setQuery($query);
+            $newGroups = array_map('intval', (array) $db->loadColumn());
+            sort($newGroups, SORT_NUMERIC);
+        } catch (\\Throwable $e) {
+            return;
+        }
+
+        $old = $this->pendingUserSnapshots[$id] ?? null;
+        unset($this->pendingUserSnapshots[$id]);
+
+        // Do not manufacture an alert if Joomla did not provide a reliable before-save snapshot.
+        if (!$isNew && !is_array($old)) {
+            return;
+        }
+
+        $oldGroups = is_array($old) ? (array) ($old['groups'] ?? []) : [];
+        $oldGroups = array_map('intval', $oldGroups);
+        sort($oldGroups, SORT_NUMERIC);
+        $wasSuper = in_array(8, $oldGroups, true);
+        $isSuper = in_array(8, $newGroups, true);
+
+        if (!$wasSuper && !$isSuper) {
+            return;
+        }
+
+        $groupsChanged = $oldGroups !== $newGroups;
+        $usernameChanged = is_array($old) && (string) ($old['username'] ?? '') !== (string) ($newRow['username'] ?? '');
+        $emailChanged = is_array($old) && (string) ($old['email'] ?? '') !== (string) ($newRow['email'] ?? '');
+        $blockChanged = is_array($old) && (int) ($old['block'] ?? 0) !== (int) ($newRow['block'] ?? 0);
+        $passwordChanged = is_array($old) && (string) ($old['password'] ?? '') !== (string) ($newRow['password'] ?? '');
+
+        if (!$isNew && !$groupsChanged && !$usernameChanged && !$emailChanged && !$blockChanged && !$passwordChanged) {
+            return;
+        }
+
+        $identity = Factory::getApplication()->getIdentity();
+        $actor = ($identity && !$identity->guest)
+            ? '#' . (int) $identity->id . ' (' . (string) $identity->username . ')'
+            : 'не визначений Joomla (можливий CLI/API/системний процес)';
+
+        if ($isNew) {
+            $actionLabel = 'Створено нового Super User';
+        } elseif ($wasSuper !== $isSuper) {
+            $actionLabel = $isSuper ? 'Користувачу надано права Super User' : 'У користувача забрано права Super User';
+        } else {
+            $actionLabel = 'Змінено дані облікового запису Super User';
+        }
+
+        $changes = [];
+        if ($groupsChanged) $changes[] = 'groups: ' . implode(',', $oldGroups) . ' -> ' . implode(',', $newGroups);
+        if ($usernameChanged) $changes[] = 'username changed';
+        if ($emailChanged) $changes[] = 'email changed';
+        if ($blockChanged) $changes[] = 'block status changed';
+        if ($passwordChanged) $changes[] = 'password changed (hash not included)';
+
         AlertMailer::sendThreatAlert([
-            'severity' => 'critical',
+            'severity' => ($isNew || $wasSuper !== $isSuper) ? 'critical' : 'high',
             'category' => 'super_user_change',
             'title' => $actionLabel,
-            'location' => '#__users #' . (int) ($user['id'] ?? 0) . ' (' . (string) ($user['username'] ?? '') . ')',
+            'location' => '#__users #' . $id . ' (' . (string) ($newRow['username'] ?? '') . ')',
             'ip' => $this->clientIp(),
             'agent' => (string) ($_SERVER['HTTP_USER_AGENT'] ?? '-'),
-            'rule' => 'group_id=8',
-            'snippet' => 'Email: ' . (string) ($user['email'] ?? '-'),
-            'action' => 'Якщо цю дію виконували не ви, негайно заблокуйте обліковий запис і змініть паролі.',
+            'actor' => $actor,
+            'rule' => 'Super User membership/data change; group_id=8',
+            'snippet' => 'Виконавець: ' . $actor . '; ' . implode('; ', $changes),
+            'action' => 'Якщо виконавець і зміни вам невідомі, негайно перевірте обліковий запис, завершіть невідомі сесії та змініть пароль адміністратора.',
         ]);
     }
 
@@ -293,8 +421,9 @@ final class PlgSystemUabackdoor extends CMSPlugin
                 'auto_prepend' => '/\b(?:auto_prepend_file|auto_append_file|allow_url_include)\b/i',
                 'eval_obfuscated' => '/\b(?:eval|assert)\s*\(\s*(?:base64_decode|gzinflate|gzuncompress|str_rot13|\$_)/i',
                 'shell_exec' => '/\b(?:shell_exec|passthru|system|proc_open|popen)\s*\(\s*\$_(?:GET|POST|REQUEST|COOKIE)/i',
-                'traversal' => '/(?:\.\.\/){3,}|(?:\.\.\\\\){3,}/',
+                'config_backup_probe' => '/(?:^|\/)configuration\.php(?:~|\.(?:bak|old|swp|save|orig|backup|txt|copy))(?:$|[?\/#])/i',
                 'config_access' => '/(?:^|\/)configuration\.php(?:$|[?\/])/i',
+                'traversal' => '/(?:\.\.\/){2,}|(?:\.\.\\\\){2,}/',
             ];
 
             if ($context === 'uri') {
@@ -359,7 +488,7 @@ final class PlgSystemUabackdoor extends CMSPlugin
 
         $this->logAttack($type . ' (' . $rule . ')', $uri, $ip);
         if ($ip !== '') {
-            $this->recordStrike($ip, 'firewall');
+            $this->recordStrike($ip, 'firewall', $rule);
         }
 
         if (class_exists(AlertMailer::class)) {
@@ -398,7 +527,7 @@ final class PlgSystemUabackdoor extends CMSPlugin
         StorageGuard::write('log', array_slice($log, 0, 200));
     }
 
-    private function recordStrike(string $ip, string $kind): int
+    private function recordStrike(string $ip, string $kind, string $rule = ''): int
     {
         if (!class_exists(StorageGuard::class)) {
             return 0;
@@ -413,7 +542,9 @@ final class PlgSystemUabackdoor extends CMSPlugin
         }
 
         $entry['count'] = (int) $entry['count'] + 1;
-        if ($entry['count'] >= self::BAN_THRESHOLD) {
+        $sensitive = in_array($rule, ['config_backup_probe', 'config_access', 'traversal'], true);
+        $threshold = $sensitive ? 3 : self::BAN_THRESHOLD;
+        if ($entry['count'] >= $threshold) {
             $entry['ban'] = $now + self::BAN_SECONDS;
         }
 
@@ -435,10 +566,21 @@ final class PlgSystemUabackdoor extends CMSPlugin
     private function clientIp(): string
     {
         $remote = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-        $cf = (string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '');
+        $cf = trim((string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ''));
 
         if ($cf !== '' && filter_var($cf, FILTER_VALIDATE_IP) && $this->isCloudflareIp($remote)) {
             return $cf;
+        }
+
+        // A loopback REMOTE_ADDR usually means PHP is behind a local reverse proxy.
+        // Forwarded headers are trusted only in this loopback-proxy case.
+        if (in_array($remote, ['127.0.0.1', '::1'], true)) {
+            foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR'] as $header) {
+                $candidate = trim(explode(',', (string) ($_SERVER[$header] ?? ''))[0]);
+                if ($candidate !== '' && filter_var($candidate, FILTER_VALIDATE_IP)) {
+                    return $candidate;
+                }
+            }
         }
 
         return filter_var($remote, FILTER_VALIDATE_IP) ? $remote : '';
