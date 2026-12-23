@@ -11,6 +11,7 @@
     <downloads>
       <downloadurl type="full" format="zip">https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/com_uabackdoor-2.1.5.zip</downloadurl>
     </downloads>
+    <sha256>cb47ed98bba731dafc974d91a24fc528437eb4ce8c79379b08e64c97d06561fa</sha256>
     <tags><tag>stable</tag></tags>
     <targetplatform name="joomla" version="((4\.(4|5))|(5\.[0-9]+)|(6\.[0-9]+))"/>
     <php_minimum>8.1</php_minimum>
@@ -27,6 +28,7 @@
     <downloads>
       <downloadurl type="full" format="zip">https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/plg_system_uabackdoor-2.1.5.zip</downloadurl>
     </downloads>
+    <sha256>57eaaa94acb47c5bc8e2c9500ae5a9a5aad74cc57b9da7100c0d5aed2346829a</sha256>
     <tags><tag>stable</tag></tags>
     <targetplatform name="joomla" version="((4\.(4|5))|(5\.[0-9]+)|(6\.[0-9]+))"/>
     <php_minimum>8.1</php_minimum>
@@ -42,6 +44,7 @@
     <downloads>
       <downloadurl type="full" format="zip">https://github.com/portallcomua/UA-Backdoor-Joomla/releases/latest/download/UA-Backdoor-Guard-Joomla-2.1.5.zip</downloadurl>
     </downloads>
+    <sha256>68c330d3dd3ce78b3c4fe8238f7d7038a4971660b9bbb811efde054f04865d8f</sha256>
     <tags><tag>stable</tag></tags>
     <targetplatform name="joomla" version="((4\.(4|5))|(5\.[0-9]+)|(6\.[0-9]+))"/>
     <php_minimum>8.1</php_minimum>
