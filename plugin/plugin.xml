@@ -2,8 +2,8 @@
 <extension type="plugin" group="system" method="upgrade">
   <name>plg_system_uabackdoor</name>
   <author>UAServer</author>
-  <version>2.1.4</version>
-  <description>UA Backdoor Guard v2.1.4 request firewall, upload shield, self-test WAF probe, and Super Admin alerts</description>
+  <version>2.1.5</version>
+  <description>UA Backdoor Guard v2.1.5 request firewall, upload shield, self-test WAF probe, and Super Admin alerts</description>
   <license>GPL-2.0-or-later</license>
   <files>
     <filename plugin="uabackdoor">uabackdoor.php</filename>

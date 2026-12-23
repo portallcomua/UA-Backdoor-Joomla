@@ -7,6 +7,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Session\Session;
 use UAServer\Component\UABackdoor\Administrator\Model\I18n;
 use UAServer\Component\UABackdoor\Administrator\Model\PayBoxLicense;
+use UAServer\Component\UABackdoor\Administrator\Model\Updater;
 
 HTMLHelper::_('bootstrap.tab');
 
@@ -265,8 +266,8 @@ $buyerEmail = PayBoxLicense::buyerEmail();
           <div class="p-3 border rounded">
             <h2 class="h5 mb-2"><?php echo $uk ? 'Оновлення з GitHub' : 'GitHub Updates'; ?></h2>
             <p class="small mb-2">
-              <?php echo $uk ? 'Поточна версія:' : 'Installed version:'; ?> <strong>v2.1.0</strong><br>
-              <?php echo $uk ? 'Остання на GitHub:' : 'Latest on GitHub:'; ?> <strong id="uabg-upd-latest">v<?php echo $esc($this->updateInfo['latest'] ?? '2.1.0'); ?></strong>
+              <?php echo $uk ? 'Поточна версія:' : 'Installed version:'; ?> <strong>v<?php echo $esc(Updater::CURRENT_VERSION); ?></strong><br>
+              <?php echo $uk ? 'Остання на GitHub:' : 'Latest on GitHub:'; ?> <strong id="uabg-upd-latest">v<?php echo $esc($this->updateInfo['latest'] ?? Updater::CURRENT_VERSION); ?></strong>
             </p>
             <div id="uabg-upd-msg" class="small text-muted mb-3">
               <?php echo $esc($hasUpdate ? $t('update_available') : $t('update_latest')); ?>
@@ -340,7 +341,7 @@ add_header X-Content-Type-Options "nosniff" always;</pre>
     </section>
 
     <section class="tab-pane" id="uabg-status" role="tabpanel">
-      <p>Joomla: <strong><?php echo $esc($this->status['joomla'] ?? ''); ?></strong> · PHP: <strong><?php echo $esc($this->status['php'] ?? ''); ?></strong> · <?php echo $uk ? 'Версія:' : 'Version:'; ?> <strong>2.1.0</strong></p>
+      <p>Joomla: <strong><?php echo $esc($this->status['joomla'] ?? ''); ?></strong> · PHP: <strong><?php echo $esc($this->status['php'] ?? ''); ?></strong> · <?php echo $uk ? 'Версія:' : 'Version:'; ?> <strong><?php echo $esc(Updater::CURRENT_VERSION); ?></strong></p>
       <p><?php echo $uk ? 'Мова інтерфейсу:' : 'Active language:'; ?> <strong><?php echo $uk ? 'Українська (uk)' : 'English (en)'; ?></strong></p>
       <p><?php echo $uk ? 'Доступність запису в administrator/cache:' : 'Writable administrator/cache:'; ?> <strong><?php echo !empty($this->status['writable']) ? ($uk ? 'Так' : 'Yes') : ($uk ? 'Ні' : 'No'); ?></strong></p>
       <p><?php echo $uk ? 'Отримувачі сповіщень:' : 'Alert recipients:'; ?> <code><?php echo $esc($recipients ? implode(', ', $recipients) : '-'); ?></code></p>

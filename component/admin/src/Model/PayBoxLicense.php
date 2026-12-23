@@ -62,7 +62,7 @@ final class PayBoxLicense
 
         try {
             $http = HttpFactory::getHttp();
-            $resp = $http->get($url, ['Accept' => 'application/json', 'User-Agent' => 'UA-Backdoor-Guard-Joomla/2.1.2'], 10);
+            $resp = $http->get($url, ['Accept' => 'application/json', 'User-Agent' => 'UA-Backdoor-Guard-Joomla/2.1.5'], 10);
             if ($resp->code >= 200 && $resp->code < 300) {
                 $data = json_decode((string) $resp->body, true);
                 if (is_array($data)) {
@@ -121,12 +121,14 @@ final class PayBoxLicense
         $cached = StorageGuard::read('paybox_status', []);
         $checked = (int) ($cached['checked'] ?? 0);
         $valid = !empty($cached['valid']);
+        $cacheMatches = hash_equals((string) ($cached['domain'] ?? ''), $domain)
+            && strtolower((string) ($cached['email'] ?? '')) === $email;
 
-        if (!$force && $checked > 0 && (time() - $checked) < self::STATUS_TTL) {
+        if (!$force && $cacheMatches && $checked > 0 && (time() - $checked) < self::STATUS_TTL) {
             return $cached;
         }
 
-        if (!$force && $checked > 0 && (time() - $checked) <= self::GRACE_TTL && $valid) {
+        if (!$force && $cacheMatches && $checked > 0 && (time() - $checked) <= self::GRACE_TTL && $valid) {
             return $cached;
         }
 
@@ -143,19 +145,20 @@ final class PayBoxLicense
                     'email' => $email,
                     'domain' => $domain,
                 ],
-                ['Accept' => 'application/json', 'User-Agent' => 'UA-Backdoor-Guard-Joomla/2.1.2'],
+                ['Accept' => 'application/json', 'User-Agent' => 'UA-Backdoor-Guard-Joomla/2.1.5'],
                 10
             );
 
             $data = json_decode((string) $resp->body, true);
             if ($resp->code !== 200 || !is_array($data)) {
-                return $valid && (time() - $checked) <= self::GRACE_TTL
+                return $cacheMatches && $valid && (time() - $checked) <= self::GRACE_TTL
                     ? $cached
                     : ['valid' => false, 'status' => 'unreachable', 'checked' => time(), 'email' => $email, 'domain' => $domain];
             }
 
             $env = strtolower(trim((string) ($data['environment'] ?? 'production')));
-            $liveEnv = ($env === '' || $env === '0' || in_array($env, ['production', 'live'], true));
+            $isWhitelist = in_array($env, ['whitelist', 'allowlist'], true);
+            $liveEnv = $isWhitelist || $env === '' || $env === '0' || in_array($env, ['production', 'live'], true);
             $isValid = (!empty($data['valid']) || !empty($data['premium'])) && $liveEnv;
 
             $lockFile = StorageGuard::read('paybox_domain_lock', []);
@@ -164,7 +167,13 @@ final class PayBoxLicense
             $status = (string) ($data['status'] ?? $data['state'] ?? ($isValid ? 'active' : 'free'));
 
             if ($isValid) {
-                if ($bound === '') {
+                if ($isWhitelist) {
+                    StorageGuard::write('paybox_domain_lock', [
+                        'hash' => $domainHash,
+                        'bound_at' => gmdate('c'),
+                        'environment' => 'whitelist',
+                    ]);
+                } elseif ($bound === '') {
                     StorageGuard::write('paybox_domain_lock', ['hash' => $domainHash, 'bound_at' => gmdate('c')]);
                 } elseif (!hash_equals($bound, $domainHash)) {
                     $isValid = false;
@@ -175,6 +184,7 @@ final class PayBoxLicense
             $result = [
                 'valid' => $isValid,
                 'status' => $status,
+                'environment' => $env,
                 'expires' => (int) ($data['expires'] ?? 0),
                 'lifetime' => !empty($data['lifetime']),
                 'email' => $email,
@@ -184,7 +194,7 @@ final class PayBoxLicense
             StorageGuard::write('paybox_status', $result);
             return $result;
         } catch (\Throwable $e) {
-            if ($valid && (time() - $checked) <= self::GRACE_TTL) {
+            if ($cacheMatches && $valid && (time() - $checked) <= self::GRACE_TTL) {
                 return $cached;
             }
             return [
@@ -202,7 +212,11 @@ final class PayBoxLicense
     {
         $cached = StorageGuard::read('paybox_status', []);
         $checked = (int) ($cached['checked'] ?? 0);
-        return !empty($cached['valid']) && $checked > 0 && (time() - $checked) <= self::GRACE_TTL;
+        return !empty($cached['valid'])
+            && hash_equals((string) ($cached['domain'] ?? ''), self::siteDomain())
+            && strtolower((string) ($cached['email'] ?? '')) === self::buyerEmail()
+            && $checked > 0
+            && (time() - $checked) <= self::GRACE_TTL;
     }
 
     /** @return array<string, mixed> */
@@ -226,7 +240,7 @@ final class PayBoxLicense
                 [
                     'Accept' => 'application/json',
                     'Content-Type' => 'application/json',
-                    'User-Agent' => 'UA-Backdoor-Guard-Joomla/2.1.2',
+                    'User-Agent' => 'UA-Backdoor-Guard-Joomla/2.1.5',
                 ],
                 15
             );

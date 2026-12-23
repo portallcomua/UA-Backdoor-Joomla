@@ -10,7 +10,7 @@ use UAServer\Component\UABackdoor\Administrator\Model\ScannerModel;
 use UAServer\Component\UABackdoor\Administrator\Model\StorageGuard;
 
 /**
- * UA Backdoor Guard v2.1.4 — Request firewall, upload shield, self-test WAF probe, and auth monitor.
+ * UA Backdoor Guard v2.1.5 — Request firewall, upload shield, self-test WAF probe, and auth monitor.
  */
 final class PlgSystemUabackdoor extends CMSPlugin
 {

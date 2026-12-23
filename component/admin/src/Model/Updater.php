@@ -12,14 +12,14 @@ use Joomla\CMS\Http\HttpFactory;
  */
 final class Updater
 {
-    public const CURRENT_VERSION = '2.1.2';
+    public const CURRENT_VERSION = '2.1.5';
     private const RELEASE_API = 'https://api.github.com/repos/portallcomua/UA-Backdoor-Joomla/releases/latest';
     private const CACHE_TTL = 21600; // 6 hours
 
     /** @return array<string, mixed> */
     public static function check(bool $force = false): array
     {
-        $cached = StorageGuard::read('github_update_cache_212', []);
+        $cached = StorageGuard::read('github_update_cache_215', []);
         $checked = (int) ($cached['checked'] ?? 0);
 
         if (!$force && $checked > 0 && (time() - $checked) < self::CACHE_TTL) {
@@ -72,11 +72,12 @@ final class Updater
                 $result['release_url'] = $htmlUrl;
             }
 
+            $expectedPackage = 'ua-backdoor-guard-joomla-' . $latest . '.zip';
             foreach ((array) ($data['assets'] ?? []) as $asset) {
                 $name = strtolower((string) ($asset['name'] ?? ''));
                 $dl = (string) ($asset['browser_download_url'] ?? '');
                 if (
-                    str_ends_with($name, '.zip') &&
+                    $name === $expectedPackage &&
                     str_starts_with(strtolower($dl), 'https://github.com/portallcomua/')
                 ) {
                     $result['download_url'] = $dl;
@@ -84,7 +85,7 @@ final class Updater
                 }
             }
 
-            StorageGuard::write('github_update_cache', $result);
+            StorageGuard::write('github_update_cache_215', $result);
             return $result;
         } catch (\Throwable $e) {
             $result['error'] = $e->getMessage();

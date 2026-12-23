@@ -25,6 +25,10 @@ jobs:
           grep -q "com_uabackdoor-$VERSION.zip" updates.xml
           grep -q "plg_system_uabackdoor-$VERSION.zip" updates.xml
           grep -q "UA-Backdoor-Guard-Joomla-$VERSION.zip" updates.xml
+          grep -q "\"version\": \"$VERSION\"" version.json
+          grep -q "CURRENT_VERSION = '$VERSION'" component/admin/src/Model/Updater.php
+          grep -q "whitelist" component/admin/src/Model/PayBoxLicense.php
+          grep -q "paybox_domain_lock" component/admin/src/Model/PayBoxLicense.php
       - name: Build Joomla component, plugin and package archives
         run: |
           set -euo pipefail
